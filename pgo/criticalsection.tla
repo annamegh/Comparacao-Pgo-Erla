@@ -53,6 +53,7 @@ EXTENDS Integers, Sequences
 
     process (Q = Q_ID) == instance Node(ref turn, Q_ID, P_ID)
         mapping turn via SharedTurn;
+
 }
 
 
@@ -158,6 +159,163 @@ EXTENDS Integers, Sequences
 *)
 
 \* BEGIN TRANSLATION
+\* Label loop of process P at line 72 col 7 changed to loop_
+\* Label ncs0 of process P at line 78 col 12 changed to ncs0_
+\* Label ncs1 of process P at line 83 col 7 changed to ncs1_
+\* Label ncs2 of process P at line 89 col 7 changed to ncs2_
+\* Label ncs3 of process P at line 95 col 7 changed to ncs3_
+\* Label enter of process P at line 98 col 12 changed to enter_
+\* Label cs of process P at line 103 col 7 changed to cs_
+\* Label exit of process P at line 106 col 12 changed to exit_
+CONSTANT defaultInitValue
+VARIABLES turn, pc
+
+(* define statement *)
+P_ID == 1
+Q_ID == 2
+
+VARIABLES isEndless, myId, peerId, isEndless0, myId0, peerId0
+
+vars == << turn, pc, isEndless, myId, peerId, isEndless0, myId0, peerId0 >>
+
+ProcSet == {P_ID} \cup {Q_ID}
+
+Init == (* Global variables *)
+        /\ turn = 1
+        (* Process P *)
+        /\ isEndless = defaultInitValue
+        /\ myId = P_ID
+        /\ peerId = Q_ID
+        (* Process Q *)
+        /\ isEndless0 = defaultInitValue
+        /\ myId0 = Q_ID
+        /\ peerId0 = P_ID
+        /\ pc = [self \in ProcSet |-> CASE self = P_ID -> "loop_"
+                                        [] self = Q_ID -> "loop"]
+
+loop_ == /\ pc[P_ID] = "loop_"
+         /\ IF TRUE
+               THEN /\ pc' = [pc EXCEPT ![P_ID] = "ncs0_"]
+               ELSE /\ pc' = [pc EXCEPT ![P_ID] = "Done"]
+         /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                         peerId0 >>
+
+ncs0_ == /\ pc[P_ID] = "ncs0_"
+         /\ \E x \in {0, 1}:
+              /\ isEndless' = x
+              /\ pc' = [pc EXCEPT ![P_ID] = "ncs1_"]
+         /\ UNCHANGED << turn, myId, peerId, isEndless0, myId0, peerId0 >>
+
+ncs1_ == /\ pc[P_ID] = "ncs1_"
+         /\ IF (isEndless) = (1)
+               THEN /\ pc' = [pc EXCEPT ![P_ID] = "ncs2_"]
+               ELSE /\ pc' = [pc EXCEPT ![P_ID] = "enter_"]
+         /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                         peerId0 >>
+
+ncs2_ == /\ pc[P_ID] = "ncs2_"
+         /\ IF TRUE
+               THEN /\ pc' = [pc EXCEPT ![P_ID] = "ncs3_"]
+               ELSE /\ pc' = [pc EXCEPT ![P_ID] = "enter_"]
+         /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                         peerId0 >>
+
+ncs3_ == /\ pc[P_ID] = "ncs3_"
+         /\ TRUE
+         /\ pc' = [pc EXCEPT ![P_ID] = "ncs2_"]
+         /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                         peerId0 >>
+
+enter_ == /\ pc[P_ID] = "enter_"
+          /\ LET yielded_turn1 == turn IN
+               /\ (yielded_turn1) = (myId)
+               /\ pc' = [pc EXCEPT ![P_ID] = "cs_"]
+          /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                          peerId0 >>
+
+cs_ == /\ pc[P_ID] = "cs_"
+       /\ TRUE
+       /\ pc' = [pc EXCEPT ![P_ID] = "exit_"]
+       /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                       peerId0 >>
+
+exit_ == /\ pc[P_ID] = "exit_"
+         /\ LET value1 == peerId IN
+              /\ turn' = value1
+              /\ pc' = [pc EXCEPT ![P_ID] = "loop_"]
+         /\ UNCHANGED << isEndless, myId, peerId, isEndless0, myId0, peerId0 >>
+
+P == loop_ \/ ncs0_ \/ ncs1_ \/ ncs2_ \/ ncs3_ \/ enter_ \/ cs_ \/ exit_
+
+loop == /\ pc[Q_ID] = "loop"
+        /\ IF TRUE
+              THEN /\ pc' = [pc EXCEPT ![Q_ID] = "ncs0"]
+              ELSE /\ pc' = [pc EXCEPT ![Q_ID] = "Done"]
+        /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                        peerId0 >>
+
+ncs0 == /\ pc[Q_ID] = "ncs0"
+        /\ \E x \in {0, 1}:
+             /\ isEndless0' = x
+             /\ pc' = [pc EXCEPT ![Q_ID] = "ncs1"]
+        /\ UNCHANGED << turn, isEndless, myId, peerId, myId0, peerId0 >>
+
+ncs1 == /\ pc[Q_ID] = "ncs1"
+        /\ IF (isEndless0) = (1)
+              THEN /\ pc' = [pc EXCEPT ![Q_ID] = "ncs2"]
+              ELSE /\ pc' = [pc EXCEPT ![Q_ID] = "enter"]
+        /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                        peerId0 >>
+
+ncs2 == /\ pc[Q_ID] = "ncs2"
+        /\ IF TRUE
+              THEN /\ pc' = [pc EXCEPT ![Q_ID] = "ncs3"]
+              ELSE /\ pc' = [pc EXCEPT ![Q_ID] = "enter"]
+        /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                        peerId0 >>
+
+ncs3 == /\ pc[Q_ID] = "ncs3"
+        /\ TRUE
+        /\ pc' = [pc EXCEPT ![Q_ID] = "ncs2"]
+        /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                        peerId0 >>
+
+enter == /\ pc[Q_ID] = "enter"
+         /\ LET yielded_turn00 == turn IN
+              /\ (yielded_turn00) = (myId0)
+              /\ pc' = [pc EXCEPT ![Q_ID] = "cs"]
+         /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                         peerId0 >>
+
+cs == /\ pc[Q_ID] = "cs"
+      /\ TRUE
+      /\ pc' = [pc EXCEPT ![Q_ID] = "exit"]
+      /\ UNCHANGED << turn, isEndless, myId, peerId, isEndless0, myId0, 
+                      peerId0 >>
+
+exit == /\ pc[Q_ID] = "exit"
+        /\ LET value00 == peerId0 IN
+             /\ turn' = value00
+             /\ pc' = [pc EXCEPT ![Q_ID] = "loop"]
+        /\ UNCHANGED << isEndless, myId, peerId, isEndless0, myId0, peerId0 >>
+
+Q == loop \/ ncs0 \/ ncs1 \/ ncs2 \/ ncs3 \/ enter \/ cs \/ exit
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == P \/ Q
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
 \* END TRANSLATION
+
+\* Invariants
+
+MutualExclusion == ~(pc[1] = "cs" /\ pc[2] = "cs")
 
 ============================================================================= 
