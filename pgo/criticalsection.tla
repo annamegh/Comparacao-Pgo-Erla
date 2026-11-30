@@ -318,4 +318,11 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 
 MutualExclusion == ~(pc[1] = "cs" /\ pc[2] = "cs")
 
+NoDeadlock ==
+    /\ pc[1] = "enter"
+    /\ pc[2] = "enter"
+    ~>
+    \/ pc[1] = "cs"
+    \/ pc[2] = "cs"
+
 ============================================================================= 
