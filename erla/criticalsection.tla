@@ -17,31 +17,51 @@ variables
     msg = "";
     peer = IF self = PID_P THEN PID_Q ELSE PID_P;
 begin
+
     loop:
     while (TRUE) do
-        ncs:
-        skip;
 
+        \* Recebe do ambiente a decisão sobre a NCS.
+        \* O ambiente deve enviar "finite" ou "endless".
+        ncs:
+        receive(msg);
+
+        if (msg = "endless") then
+            ncsEndless:
+            while (TRUE) do
+                ncsSpin:
+                skip;
+            end while;
+        else
+            assert(msg = "finite");
+        end if;
+
+        \* Aguarda o recebimento do token, caso não o possua.
         enter:
         if (hasTurn = FALSE) then
             waitMsg:
             receive(msg);
-            assert msg = "token";
+            assert(msg = "token");
             hasTurn := TRUE;
         else
             skip;
         end if;
 
+        \* Seção crítica.
         cs:
         skip;
 
+        \* Libera o token para o outro processo.
         exit:
         hasTurn := FALSE;
         send("token", peer);
+
     end while;
+
 end process;
 
-end algorithm
+end algorithm;
+
 *)
 \* BEGIN TRANSLATION (chksum(pcal) = "325b61a" /\ chksum(tla) = "f46c75da")
 VARIABLES queues, pc
@@ -122,5 +142,12 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 \* END TRANSLATION 
 
 MutualExclusion == ~(pc[1] = "cs" /\ pc[2] = "cs")
+
+NoDeadlock ==
+    /\ pc[PID_P] = "waitMsg"
+    /\ pc[PID_Q] = "waitMsg"
+    ~>
+    \/ pc[PID_P] = "cs"
+    \/ pc[PID_Q] = "cs"
 
 =============================================================================
