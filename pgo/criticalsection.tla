@@ -48,11 +48,11 @@ EXTENDS Integers, Sequences
         turn = 1;
 
     \* Instanciação dos processos ligando o recurso 'turn' à mapping macro
-    process (P = P_ID) == instance Node(ref turn, P_ID, Q_ID)
-        mapping turn via SharedTurn;
+    fair process (P = P_ID) == instance Node(ref turn, P_ID, Q_ID)
+    	mapping turn via SharedTurn;
 
-    process (Q = Q_ID) == instance Node(ref turn, Q_ID, P_ID)
-        mapping turn via SharedTurn;
+    fair process (Q = Q_ID) == instance Node(ref turn, Q_ID, P_ID)
+	mapping turn via SharedTurn;
 
 }
 
