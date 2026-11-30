@@ -316,13 +316,13 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 
 \* Invariants
 
-MutualExclusion == ~(pc[1] = "cs" /\ pc[2] = "cs")
+MutualExclusion == ~(pc[P_ID] = "cs_" /\ pc[Q_ID] = "cs")
 
 NoDeadlock ==
-    /\ pc[1] = "enter"
+    /\ pc[1] = "enter_"
     /\ pc[2] = "enter"
     ~>
-    \/ pc[1] = "cs"
+    \/ pc[1] = "cs_"
     \/ pc[2] = "cs"
 
 ============================================================================= 
